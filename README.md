@@ -55,6 +55,53 @@ Start at **[docs/README.md](docs/README.md)** for the reading order.
 | — | [Decision records](docs/decisions/) | ADRs for choices already made |
 | — | [Verification checklist](docs/99-verification-checklist.md) | Every claim that must be re-checked with a primary source |
 
+## The site
+
+A bilingual (Bahasa Indonesia default, English toggle) public site and free screener. Built as the
+first surface deliberately: it is the top-of-funnel product per `docs/10`, and it is the **only**
+surface that stores nothing server-side, so it is safe to build before the Phase 0 legal gates in
+`docs/13` close.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000 -> redirects to /id
+npm run build        # 32 static pages, both locales
+npm run typecheck
+```
+
+| Route | Page |
+|---|---|
+| `/id`, `/en` | Landing |
+| `/id/skrining` | Free PHQ-9 + GAD-7 screener with the crisis branch |
+| `/id/psikolog` | Practitioner directory with filters |
+| `/id/psikolog/[slug]` | Practitioner profile, licence details shown openly |
+| `/id/harga` | Pricing |
+| `/id/perusahaan` | B2B / campus |
+| `/id/tentang` | About |
+| `/id/bantuan` | Crisis resources — no commercial elements, ever |
+
+### Where the plan is enforced in code
+
+| Rule | Where |
+|---|---|
+| Screener answers never leave the device | `src/components/screener/screener.tsx` — component state only, no `localStorage`, no fetch |
+| Crisis branch fires on the risk item, before any commercial screen | same file, `choose()` |
+| Commercial CTA demoted once a risk flag is raised | same file, `Result` |
+| Red reserved for safety; validation uses amber | `src/app/globals.css` |
+| Price shown on the card, never revealed at checkout | `src/components/psychologist-card.tsx` |
+| Brand renameable in one line | `src/lib/brand.ts` |
+| Bahasa is the source of truth, English the translation | `src/lib/dictionaries/` — a missing key is a type error |
+
+### Not ready to publish
+
+- `src/lib/data/crisis-resources.ts` — every hotline is **unverified**. `CRISIS_RESOURCES_VERIFIED`
+  is `false`, which renders an internal warning on `/bantuan` until `docs/99` rows X1-X6 close.
+  Unverified entries render without a dialable number by design.
+- `src/lib/instruments.ts` — the Indonesian PHQ-9/GAD-7 wording is a working translation, **not**
+  the validated instrument. Blocked on `docs/99` rows C1, C2, C4.
+- `src/lib/data/psychologists.ts` — fictional practitioners, placeholder registration numbers.
+- Pages are `noindex` while the site is a preview.
+
 ## Status
 
 Planning draft, 2026-08. Nothing here has been reviewed by an Indonesian healthcare lawyer or a

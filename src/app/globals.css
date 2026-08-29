@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — docs/08-design-and-localisation.md#design-system
+ *
+ * RULE: `danger` (red) is reserved EXCLUSIVELY for crisis and safety surfaces.
+ * Never for form validation, never for promotions, never for destructive
+ * buttons. If the user sees red on this site, it means safety.
+ * Form validation uses `caution` (amber) instead.
+ */
+@theme {
+  /* Warm, grounded neutrals — calm, not clinical */
+  --color-canvas: #faf8f4;
+  --color-surface: #ffffff;
+  --color-surface-sunk: #f2eee7;
+  --color-border: #e3ddd2;
+  --color-border-strong: #cfc7b8;
+
+  --color-ink: #1c1a16;
+  --color-ink-muted: #5c574d;
+  --color-ink-faint: #8a8478;
+
+  /* Primary: deep, calm teal. Trustworthy without reading as hospital. */
+  --color-primary: #12655c;
+  --color-primary-hover: #0d4f48;
+  --color-primary-soft: #e2efec;
+  --color-primary-ink: #0a3a35;
+
+  /* Accent: warm clay, for highlights and illustration only */
+  --color-accent: #c97a4e;
+  --color-accent-soft: #f7ebe2;
+
+  /* Caution: form validation, expiry warnings, non-safety alerts */
+  --color-caution: #8a6212;
+  --color-caution-soft: #fbf1da;
+
+  /* Danger: CRISIS AND SAFETY ONLY */
+  --color-danger: #b3301c;
+  --color-danger-hover: #922716;
+  --color-danger-soft: #fdeae6;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --radius-card: 0.875rem;
+}
+
+/*
+ * Dark mode overrides the token VALUES on :root. It must not use `@theme` —
+ * Tailwind v4 hoists `@theme` blocks out of media queries, which silently
+ * makes the dark palette the default for everyone.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #14130f;
+    --color-surface: #1d1b16;
+    --color-surface-sunk: #262319;
+    --color-border: #34302a;
+    --color-border-strong: #4a453c;
+
+    --color-ink: #f3efe7;
+    --color-ink-muted: #b3ac9e;
+    --color-ink-faint: #857f73;
+
+    --color-primary: #4fb3a5;
+    --color-primary-hover: #6ac4b6;
+    --color-primary-soft: #17342f;
+    --color-primary-ink: #b6e3da;
+
+    --color-accent: #e09a6e;
+    --color-accent-soft: #33241a;
+
+    --color-caution: #d9ac4e;
+    --color-caution-soft: #33290f;
+
+    --color-danger: #f08a72;
+    --color-danger-hover: #f5a08b;
+    --color-danger-soft: #3a1a13;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* Bahasa has long words; generous leading keeps it readable */
+    line-height: 1.65;
+  }
+  /* Visible focus for keyboard users — WCAG 2.2 AA */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: var(--color-primary);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 0 0 0.5rem 0;
+  }
+  .skip-link:focus {
+    left: 0;
+  }
+}
